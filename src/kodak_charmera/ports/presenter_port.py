@@ -36,5 +36,9 @@ class PresenterPort(ABC):
         ...
 
     @abstractmethod
+    def prompt_rebox_avi(self, default: bool) -> bool:
+        ...
+
+    @abstractmethod
     def show_no_camera(self) -> None:
         ...

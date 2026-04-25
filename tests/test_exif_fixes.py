@@ -18,7 +18,8 @@ import pytest
 from kodak_charmera.adapters.exiftool_cli import ExiftoolCliAdapter
 from kodak_charmera.adapters.local_filesystem import LocalFilesystemAdapter
 from kodak_charmera.core.config import AppConfig
-from kodak_charmera.core.exif_fixer import ExifFixer, _parse_exif_dt, _resolve_tz_offset
+from kodak_charmera.core.exif_fixer import ExifFixer
+from kodak_charmera.core.tz_utils import parse_exif_dt as _parse_exif_dt, resolve_tz_offset as _resolve_tz_offset
 from kodak_charmera.core.models import CameraFile, ExifFix, FileType
 from kodak_charmera.core.scanner import CameraScanner
 

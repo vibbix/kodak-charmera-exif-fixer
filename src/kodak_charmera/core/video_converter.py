@@ -1,7 +1,8 @@
 from typing import Callable, Optional
 
-from .models import CameraFile, ProcessingStatus
 from .config import AppConfig
+from .models import CameraFile, ProcessingStatus
+from .tz_utils import apply_tz_to_datetime
 from ..ports.ffmpeg_port import FfmpegPort
 
 
@@ -20,19 +21,30 @@ class VideoConverter:
         file.status = ProcessingStatus.CONVERTING
 
         output_path = file.destination_path.with_suffix(".mp4")
-        self._ffmpeg.convert_avi_to_mp4(
-            input_path=file.destination_path,
-            output_path=output_path,
-            video_codec=self._config.ffmpeg_video_codec,
-            audio_codec=self._config.ffmpeg_audio_codec,
-            crf=self._config.ffmpeg_crf,
-            audio_bitrate=self._config.ffmpeg_audio_bitrate,
-            preset=self._config.ffmpeg_preset,
-            creation_time=file.file_modified,
-            progress_callback=progress_callback,
-        )
+        creation_time = file.file_modified
+        if self._config.timezone:
+            creation_time = apply_tz_to_datetime(self._config.timezone, creation_time)
 
-        # Replace destination with the MP4 path
+        if self._config.rebox_avi:
+            self._ffmpeg.rebox_avi_as_mp4(
+                input_path=file.destination_path,
+                output_path=output_path,
+                creation_time=creation_time,
+                progress_callback=progress_callback,
+            )
+        else:
+            self._ffmpeg.convert_avi_to_mp4(
+                input_path=file.destination_path,
+                output_path=output_path,
+                video_codec=self._config.ffmpeg_video_codec,
+                audio_codec=self._config.ffmpeg_audio_codec,
+                crf=self._config.ffmpeg_crf,
+                audio_bitrate=self._config.ffmpeg_audio_bitrate,
+                preset=self._config.ffmpeg_preset,
+                creation_time=creation_time,
+                progress_callback=progress_callback,
+            )
+
         avi_copy = file.destination_path
         file.destination_path = output_path
         file.status = ProcessingStatus.COMPLETED

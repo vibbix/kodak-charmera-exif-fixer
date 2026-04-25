@@ -57,5 +57,8 @@ class CliPresenter(PresenterPort):
     def prompt_timezone(self, default: str | None) -> str | None:
         return default
 
+    def prompt_rebox_avi(self, default: bool) -> bool:
+        return default
+
     def show_no_camera(self) -> None:
         print("No Kodak Charmera detected. Please connect the camera and try again.")

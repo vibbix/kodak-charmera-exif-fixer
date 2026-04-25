@@ -46,6 +46,7 @@ def _run_pipeline(
     plan = pipeline.scan_and_preview(volume, config.destination_dir)
     if plan:
         config.timezone = presenter.prompt_timezone(config.timezone)
+        config.rebox_avi = presenter.prompt_rebox_avi(config.rebox_avi)
         pipeline.execute(plan)
 
 
@@ -57,6 +58,12 @@ def main() -> None:
     )
     parser.add_argument("--dest", type=str, help="Override destination directory")
     parser.add_argument("--volume", type=str, help="Camera volume path (e.g. E:\\ on Windows)")
+    parser.add_argument(
+        "--transcode-video",
+        action="store_true",
+        dest="transcode_video",
+        help="Re-encode AVI to x264/AAC (slow). Default: stream-copy rebox (fast).",
+    )
     parser.add_argument(
         "--set-tz",
         nargs="?",
@@ -77,6 +84,8 @@ def main() -> None:
         config.destination_dir = Path(args.dest)
     if args.set_tz is not None:
         config.timezone = args.set_tz
+    if args.transcode_video:
+        config.rebox_avi = False
 
     # Detect camera
     if args.volume:

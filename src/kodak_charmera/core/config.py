@@ -18,3 +18,4 @@ class AppConfig:
     ffmpeg_audio_bitrate: str = "128k"
     ffmpeg_preset: str = "medium"
     delete_avi_after_convert: bool = True
+    rebox_avi: bool = True  # True = stream-copy rebox; False = full x264 transcode

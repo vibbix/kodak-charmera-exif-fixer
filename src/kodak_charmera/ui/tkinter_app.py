@@ -36,6 +36,8 @@ class TkinterPresenter(PresenterPort):
         self._dest_entry: Optional[ttk.Entry] = None
         self._tz_entry: Optional[ttk.Combobox] = None
         self._tz_result: Optional[str] = None
+        self._rebox_var: Optional[tk.BooleanVar] = None
+        self._rebox_result: Optional[bool] = None
 
     def run(self, on_start_callback: Callable[[], None]) -> None:
         self._on_start = on_start_callback
@@ -110,6 +112,17 @@ class TkinterPresenter(PresenterPort):
             foreground="gray",
         ).pack(side=tk.LEFT)
 
+        # Video options frame
+        video_frame = ttk.LabelFrame(self._root, text="Video", padding=8)
+        video_frame.pack(fill=tk.X, padx=10, pady=(0, 5))
+
+        self._rebox_var = tk.BooleanVar(value=True)
+        ttk.Checkbutton(
+            video_frame,
+            text="Rebox AVI as MP4 (stream copy, fast)  —  uncheck to re-encode as x264",
+            variable=self._rebox_var,
+        ).pack(side=tk.LEFT)
+
         # File list frame
         list_frame = ttk.LabelFrame(self._root, text="Files", padding=8)
         list_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
@@ -169,6 +182,8 @@ class TkinterPresenter(PresenterPort):
         if self._tz_var:
             raw = self._tz_var.get().strip()
             self._tz_result = raw if raw else None
+        if self._rebox_var:
+            self._rebox_result = self._rebox_var.get()
         if self._start_btn:
             self._start_btn.config(state=tk.DISABLED)
         if self._dest_entry:
@@ -250,6 +265,9 @@ class TkinterPresenter(PresenterPort):
 
     def prompt_timezone(self, default: str | None) -> str | None:
         return self._tz_result if self._tz_result is not None else default
+
+    def prompt_rebox_avi(self, default: bool) -> bool:
+        return self._rebox_result if self._rebox_result is not None else default
 
     def show_no_camera(self) -> None:
         self._enqueue(

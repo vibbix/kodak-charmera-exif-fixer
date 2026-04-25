@@ -1,6 +1,7 @@
 import json
 import re
 import subprocess
+from os import system
 from pathlib import Path
 from datetime import datetime
 from typing import Callable, Optional
@@ -51,15 +52,18 @@ class FfmpegCliAdapter(FfmpegPort):
             cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         assert proc.stdout is not None
+        # print("ffmpeg output:")
         for line in proc.stdout:
+            # print(line)
             if progress_callback and duration > 0:
                 match = re.match(r"out_time_us=(\d+)", line.strip())
                 if match:
                     elapsed_us = int(match.group(1))
                     percent = min((elapsed_us / 1_000_000) / duration * 100, 100.0)
                     progress_callback(percent)
-
+        # print("finished processing - now waiting")
         proc.wait()
+        # print(f"waiting done; return code = {proc.returncode}")
         if proc.returncode != 0:
             stderr = proc.stderr.read() if proc.stderr else ""
             raise RuntimeError(f"ffmpeg failed (rc={proc.returncode}): {stderr}")
