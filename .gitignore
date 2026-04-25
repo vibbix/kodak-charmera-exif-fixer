@@ -37,3 +37,5 @@ htmlcov/
 
 # pyenv
 .python-version
+
+uv.lock

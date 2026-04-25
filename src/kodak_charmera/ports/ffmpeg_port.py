@@ -23,5 +23,19 @@ class FfmpegPort(ABC):
         ...
 
     @abstractmethod
+    def rebox_avi_as_mp4(
+        self,
+        input_path: Path,
+        output_path: Path,
+        creation_time: Optional[datetime] = None,
+        progress_callback: Optional[Callable[[float], None]] = None,
+    ):
+        self.convert_avi_to_mp4(input_path, output_path,
+                                video_codec="copy",
+                                audio_codec="copy",
+                                creation_time=creation_time,
+                                progress_callback=progress_callback)
+
+    @abstractmethod
     def probe_duration(self, file_path: Path) -> float:
         ...

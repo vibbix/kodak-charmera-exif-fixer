@@ -33,12 +33,16 @@ class FfmpegCliAdapter(FfmpegPort):
             self._ffmpeg, "-y",
             "-i", str(input_path),
             "-c:v", video_codec,
-            "-crf", str(crf),
-            "-preset", preset,
-            "-c:a", audio_codec,
-            "-b:a", audio_bitrate,
-            "-ar", "44100",
         ]
+        if video_codec != "copy":
+            cmd += [
+                "-crf", str(crf),
+                "-preset", preset
+            ]
+        cmd += ["-c:a", audio_codec]
+        if audio_codec != "copy":
+            cmd += ["-b:a", audio_bitrate, "-ar", "44100"]
+
         if creation_time:
             cmd.extend(["-metadata", f"creation_time={creation_time.isoformat()}"])
         cmd.extend(["-progress", "pipe:1", str(output_path)])
