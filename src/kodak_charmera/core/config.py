@@ -6,6 +6,7 @@ from pathlib import Path
 class AppConfig:
     camera_volume: Path = field(default_factory=lambda: Path("/Volumes/Untitled"))
     dcim_subdir: str = "DCIM"
+    timezone: str | None = None  # None = don't touch, "auto" = local TZ, else name/offset
     destination_dir: Path = field(
         default_factory=lambda: Path.home() / "Pictures" / "KodakCharmera"
     )

@@ -32,5 +32,9 @@ class PresenterPort(ABC):
         ...
 
     @abstractmethod
+    def prompt_timezone(self, default: str | None) -> str | None:
+        ...
+
+    @abstractmethod
     def show_no_camera(self) -> None:
         ...

@@ -54,5 +54,8 @@ class CliPresenter(PresenterPort):
         user_input = input(f"Destination [{default}]: ").strip()
         return Path(user_input) if user_input else default
 
+    def prompt_timezone(self, default: str | None) -> str | None:
+        return default
+
     def show_no_camera(self) -> None:
         print("No Kodak Charmera detected. Please connect the camera and try again.")

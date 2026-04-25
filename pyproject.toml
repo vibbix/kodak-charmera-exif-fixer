@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "Fix EXIF metadata from Kodak Charmera camera and convert AVI to MP4"
 requires-python = ">=3.11"
 license = {text = "MIT"}
+dependencies = [
+    "tzdata>=2024.1",
+]
 
 [project.scripts]
 kodak-charmera = "kodak_charmera.__main__:main"

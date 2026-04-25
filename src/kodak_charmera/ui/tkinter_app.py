@@ -2,6 +2,7 @@ import queue
 import threading
 import traceback
 import tkinter as tk
+import zoneinfo
 from tkinter import ttk, filedialog
 from pathlib import Path
 from typing import Callable, Optional
@@ -26,12 +27,15 @@ class TkinterPresenter(PresenterPort):
 
         # Widgets
         self._dest_var: Optional[tk.StringVar] = None
+        self._tz_var: Optional[tk.StringVar] = None
         self._tree: Optional[ttk.Treeview] = None
         self._progress_var: Optional[tk.DoubleVar] = None
         self._progress_bar: Optional[ttk.Progressbar] = None
         self._status_label: Optional[ttk.Label] = None
         self._start_btn: Optional[ttk.Button] = None
         self._dest_entry: Optional[ttk.Entry] = None
+        self._tz_entry: Optional[ttk.Combobox] = None
+        self._tz_result: Optional[str] = None
 
     def run(self, on_start_callback: Callable[[], None]) -> None:
         self._on_start = on_start_callback
@@ -89,6 +93,23 @@ class TkinterPresenter(PresenterPort):
         browse_btn = ttk.Button(dest_frame, text="Browse...", command=self._browse)
         browse_btn.pack(side=tk.RIGHT)
 
+        # Timezone frame
+        tz_frame = ttk.LabelFrame(self._root, text="Timezone", padding=8)
+        tz_frame.pack(fill=tk.X, padx=10, pady=(0, 5))
+
+        _tz_values = ["", "auto"] + sorted(zoneinfo.available_timezones())
+        self._tz_var = tk.StringVar(value="")
+        self._tz_entry = ttk.Combobox(
+            tz_frame, textvariable=self._tz_var, values=_tz_values, width=38,
+        )
+        self._tz_entry.pack(side=tk.LEFT, padx=(0, 8))
+
+        ttk.Label(
+            tz_frame,
+            text='Blank = skip  |  "auto" = local timezone  |  or type a UTC offset (e.g. +05:30)',
+            foreground="gray",
+        ).pack(side=tk.LEFT)
+
         # File list frame
         list_frame = ttk.LabelFrame(self._root, text="Files", padding=8)
         list_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
@@ -142,13 +163,18 @@ class TkinterPresenter(PresenterPort):
 
     def _on_confirm(self) -> None:
         self._confirmed = True
-        # Read destination on main thread (safe) before unblocking pipeline thread
+        # Read values on main thread (safe) before unblocking pipeline thread
         if self._dest_var:
             self._dest_result = Path(self._dest_var.get())
+        if self._tz_var:
+            raw = self._tz_var.get().strip()
+            self._tz_result = raw if raw else None
         if self._start_btn:
             self._start_btn.config(state=tk.DISABLED)
         if self._dest_entry:
             self._dest_entry.config(state=tk.DISABLED)
+        if self._tz_entry:
+            self._tz_entry.config(state=tk.DISABLED)
         self._confirm_event.set()
 
     def _on_cancel(self) -> None:
@@ -221,6 +247,9 @@ class TkinterPresenter(PresenterPort):
         if self._dest_result:
             return self._dest_result
         return default
+
+    def prompt_timezone(self, default: str | None) -> str | None:
+        return self._tz_result if self._tz_result is not None else default
 
     def show_no_camera(self) -> None:
         self._enqueue(

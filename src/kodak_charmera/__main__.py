@@ -41,9 +41,11 @@ def _run_pipeline(
     pipeline: ProcessingPipeline,
     volume: Path,
     config: AppConfig,
+    presenter: PresenterPort,
 ) -> None:
     plan = pipeline.scan_and_preview(volume, config.destination_dir)
     if plan:
+        config.timezone = presenter.prompt_timezone(config.timezone)
         pipeline.execute(plan)
 
 
@@ -55,11 +57,26 @@ def main() -> None:
     )
     parser.add_argument("--dest", type=str, help="Override destination directory")
     parser.add_argument("--volume", type=str, help="Camera volume path (e.g. E:\\ on Windows)")
+    parser.add_argument(
+        "--set-tz",
+        nargs="?",
+        const="auto",
+        default=None,
+        metavar="TZ",
+        dest="set_tz",
+        help=(
+            "Timezone to apply to EXIF dates. "
+            "Omit value for local timezone (auto), "
+            "or pass a name (e.g. America/New_York) or UTC offset (e.g. +05:30)."
+        ),
+    )
     args = parser.parse_args()
 
     config = AppConfig()
     if args.dest:
         config.destination_dir = Path(args.dest)
+    if args.set_tz is not None:
+        config.timezone = args.set_tz
 
     # Detect camera
     if args.volume:
@@ -88,9 +105,9 @@ def main() -> None:
     pipeline = _build_pipeline(presenter, config)
 
     if hasattr(presenter, "run"):
-        presenter.run(lambda: _run_pipeline(pipeline, volume, config))
+        presenter.run(lambda: _run_pipeline(pipeline, volume, config, presenter))
     else:
-        _run_pipeline(pipeline, volume, config)
+        _run_pipeline(pipeline, volume, config, presenter)
 
 
 if __name__ == "__main__":
