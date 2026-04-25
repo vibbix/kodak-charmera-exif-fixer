@@ -31,7 +31,7 @@ def _build_pipeline(presenter: PresenterPort, config: AppConfig) -> ProcessingPi
 
     scanner = CameraScanner(filesystem, exiftool)
     copier = FileCopier(filesystem)
-    exif_fixer = ExifFixer(exiftool)
+    exif_fixer = ExifFixer(exiftool, config)
     converter = VideoConverter(ffmpeg, config)
 
     return ProcessingPipeline(scanner, copier, exif_fixer, converter, presenter)

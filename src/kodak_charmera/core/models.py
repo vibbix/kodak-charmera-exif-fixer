@@ -30,6 +30,7 @@ class ExifData:
     actual_image_height: Optional[int] = None
     make: Optional[str] = None
     model: Optional[str] = None
+    offset_time_original: Optional[str] = None
 
 
 @dataclass(frozen=True)

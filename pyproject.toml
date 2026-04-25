@@ -9,6 +9,7 @@ description = "Fix EXIF metadata from Kodak Charmera camera and convert AVI to M
 requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = [
+    "coverage>=7.13.5",
     "tzdata>=2024.1",
 ]
 
@@ -26,4 +27,9 @@ target-version = "py311"
 testpaths = ["tests"]
 markers = [
     "integration: marks tests requiring exiftool/ffmpeg",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
 ]

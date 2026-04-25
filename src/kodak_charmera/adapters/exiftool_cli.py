@@ -18,6 +18,7 @@ class ExiftoolCliAdapter(ExiftoolPort):
                 "-ImageWidth", "-ImageHeight",
                 "-ExifImageWidth", "-ExifImageHeight",
                 "-ModifyDate", "-DateTimeOriginal", "-CreateDate",
+                "-OffsetTimeOriginal",
                 "-Make", "-Model",
                 str(file_path),
             ],
@@ -34,6 +35,7 @@ class ExiftoolCliAdapter(ExiftoolPort):
             actual_image_height=data.get("ImageHeight"),
             make=data.get("Make"),
             model=data.get("Model"),
+            offset_time_original=data.get("OffsetTimeOriginal"),
         )
 
     def rebuild_exif(self, file_path: Path) -> None:
@@ -58,16 +60,20 @@ class ExiftoolCliAdapter(ExiftoolPort):
         create_date: str | None = None,
         exif_image_width: int | None = None,
         exif_image_height: int | None = None,
+        offset_time: str | None = None,
     ) -> None:
         # Rebuild EXIF first to fix corrupt structure from Charmera
         self.rebuild_exif(file_path)
 
-        tag_map = {
+        tag_map: dict[str, str | int | None] = {
             "ModifyDate": modify_date,
             "DateTimeOriginal": datetime_original,
             "CreateDate": create_date,
             "ExifImageWidth": exif_image_width,
             "ExifImageHeight": exif_image_height,
+            "OffsetTimeOriginal": offset_time,
+            "OffsetTimeDigitized": offset_time,
+            "OffsetTime": offset_time,
         }
         args = [self._exe, "-overwrite_original"]
         for tag, value in tag_map.items():
