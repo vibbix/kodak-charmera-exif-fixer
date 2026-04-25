@@ -12,8 +12,16 @@ from .core.pipeline import ProcessingPipeline
 from .adapters.exiftool_cli import ExiftoolCliAdapter
 from .adapters.ffmpeg_cli import FfmpegCliAdapter
 from .adapters.local_filesystem import LocalFilesystemAdapter
-from .adapters.macos_volume import MacOSVolumeDetector
 from .ports.presenter_port import PresenterPort
+from .ports.volume_detector_port import VolumeDetectorPort
+
+
+def _make_volume_detector() -> VolumeDetectorPort:
+    if sys.platform == "win32":
+        from .adapters.windows_volume import WindowsVolumeDetector
+        return WindowsVolumeDetector()
+    from .adapters.macos_volume import MacOSVolumeDetector
+    return MacOSVolumeDetector()
 
 
 def _build_pipeline(presenter: PresenterPort, config: AppConfig) -> ProcessingPipeline:
@@ -46,6 +54,7 @@ def main() -> None:
         "--auto", action="store_true", help="Auto-confirm (for LaunchAgent use)"
     )
     parser.add_argument("--dest", type=str, help="Override destination directory")
+    parser.add_argument("--volume", type=str, help="Camera volume path (e.g. E:\\ on Windows)")
     args = parser.parse_args()
 
     config = AppConfig()
@@ -53,8 +62,11 @@ def main() -> None:
         config.destination_dir = Path(args.dest)
 
     # Detect camera
-    volume_detector = MacOSVolumeDetector()
-    volume = volume_detector.find_camera_volume()
+    if args.volume:
+        volume: Path | None = Path(args.volume)
+    else:
+        volume_detector = _make_volume_detector()
+        volume = volume_detector.find_camera_volume()
 
     # Choose presenter
     if args.cli or args.auto:
