@@ -43,8 +43,8 @@ class TkinterPresenter(PresenterPort):
         self._on_start = on_start_callback
         self._root = tk.Tk()
         self._root.title("Kodak Charmera EXIF Fixer")
-        self._root.geometry("700x500")
-        self._root.minsize(600, 400)
+        self._root.geometry("860x620")
+        self._root.minsize(700, 500)
         self._build_ui()
 
         # Start polling the queue on the main thread

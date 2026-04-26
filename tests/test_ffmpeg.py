@@ -10,10 +10,16 @@ compare the UTC-normalised ISO string that ffprobe returns.
 import json
 import shutil
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
 
 import pytest
+
+skip_transcode_on_windows = pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="transcode (libx264/aac) not supported on Windows",
+)
 
 from kodak_charmera.adapters.ffmpeg_cli import FfmpegCliAdapter
 from kodak_charmera.core.config import AppConfig
@@ -107,6 +113,7 @@ class TestFfmpegCliRebox:
 
 
 @pytest.mark.integration
+@skip_transcode_on_windows
 class TestFfmpegCliTranscode:
     def test_produces_mp4_file(self, tmp_path: Path):
         out = tmp_path / "out.mp4"
@@ -158,6 +165,7 @@ class TestTimezoneInVideo:
         ct = _probe_creation_time(out)
         assert ct == "2026-04-19T10:01:57.000000Z"
 
+    @skip_transcode_on_windows
     def test_utc_offset_written_to_transcode(self, tmp_path: Path):
         out = tmp_path / "out.mp4"
         FfmpegCliAdapter().convert_avi_to_mp4(
@@ -201,6 +209,7 @@ class TestVideoConverter:
         video = next(s for s in streams if s["codec_type"] == "video")
         assert video["codec_name"] == "mjpeg"  # stream-copied
 
+    @skip_transcode_on_windows
     def test_transcode_mode(self, tmp_path: Path):
         avi = tmp_path / "MOVI0062.avi"
         shutil.copy2(TEST_VIDEO, avi)
@@ -229,6 +238,7 @@ class TestVideoConverter:
         ct = _probe_creation_time(file.destination_path)
         assert ct == "2026-04-19T10:01:57.000000Z"
 
+    @skip_transcode_on_windows
     def test_transcode_with_timezone(self, tmp_path: Path):
         avi = tmp_path / "MOVI0062.avi"
         shutil.copy2(TEST_VIDEO, avi)
